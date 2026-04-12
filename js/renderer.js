@@ -313,13 +313,13 @@ function renderHighlights(state) {
 function _drawBearOffIndicator(g, player) {
   // Show a glowing strip at the far edge indicating bear-off
   const isWhite = player === 'white';
-  const x = isWhite ? C.BOARD_X + C.BOARD_W - 8 : C.BOARD_X;
+  const w = 22;
+  const x = isWhite ? C.BOARD_X + C.BOARD_W - w : C.BOARD_X;
   const y = C.BOARD_Y;
-  const w = 8;
   const h = C.BOARD_H;
   g.appendChild(svgEl('rect', {
     x, y, width: w, height: h,
-    fill: C.ACCENT_VALID, opacity: 0.45, rx: 3,
+    fill: '#FFD700', opacity: 0.85, rx: 3,
     'data-point': 'bearoff',
     class: 'point-hit-area',
     style: 'cursor:pointer;',

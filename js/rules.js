@@ -60,12 +60,12 @@ function canBearOffFrom(state, player, pointIdx, dieVal) {
   if (dieVal === dist) return true; // exact
 
   if (dieVal > dist) {
-    // Can use higher die only if no checker on a lower-distance point
-    const lowerPoints = home.filter(h => {
+    // Can use higher die only if no checker sits further from the bearing-off edge
+    const blockers = home.filter(h => {
       const d = player === 'white' ? h + 1 : 24 - h;
-      return d < dist && state.points[h].color === player && state.points[h].count > 0;
+      return d > dist && state.points[h].color === player && state.points[h].count > 0;
     });
-    return lowerPoints.length === 0;
+    return blockers.length === 0;
   }
 
   return false; // dieVal < dist: can't bear off
