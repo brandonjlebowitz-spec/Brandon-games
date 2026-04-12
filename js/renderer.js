@@ -120,6 +120,7 @@ function renderAll(state) {
   renderHighlights(state);
   renderDice(state);
   renderUI(state);
+  renderBorneOffCounters(state);
 }
 
 // ─── Checker stacking position ───────────────────────────────
@@ -285,6 +286,33 @@ function renderHighlights(state) {
     }
   }
 
+  // Last-move highlight (from/to trail for computer moves)
+  if (state.lastMove) {
+    const { from, to } = state.lastMove;
+    // "from" ghost — reddish where checker left
+    if (from !== 'bar' && from !== null && typeof from === 'number') {
+      const pt = C.POINTS[from];
+      g.appendChild(svgEl('rect', {
+        x: pt.x - C.POINT_W / 2,
+        y: Math.min(pt.baseY, pt.tipY),
+        width: C.POINT_W, height: C.POINT_H,
+        fill: '#FF5252', opacity: 0.22, rx: 4,
+        'pointer-events': 'none',
+      }));
+    }
+    // "to" glow — teal where checker landed
+    if (to !== 'bearoff' && to !== null && typeof to === 'number') {
+      const pt = C.POINTS[to];
+      g.appendChild(svgEl('rect', {
+        x: pt.x - C.POINT_W / 2,
+        y: Math.min(pt.baseY, pt.tipY),
+        width: C.POINT_W, height: C.POINT_H,
+        fill: '#00E5FF', opacity: 0.28, rx: 4,
+        'pointer-events': 'none',
+      }));
+    }
+  }
+
   // Valid move dots
   for (const dest of state.validMoves) {
     if (dest === 'bearoff') {
@@ -311,19 +339,41 @@ function renderHighlights(state) {
 }
 
 function _drawBearOffIndicator(g, player) {
-  // Show a glowing strip at the far edge indicating bear-off
   const isWhite = player === 'white';
-  const w = 22;
+  const w = 36;
   const x = isWhite ? C.BOARD_X + C.BOARD_W - w : C.BOARD_X;
   const y = C.BOARD_Y;
   const h = C.BOARD_H;
+  const cx = x + w / 2;
+
+  // Bright orange fill — vivid against green felt
   g.appendChild(svgEl('rect', {
     x, y, width: w, height: h,
-    fill: '#FFD700', opacity: 0.85, rx: 3,
+    fill: '#FF6D00', opacity: 0.92, rx: 4,
     'data-point': 'bearoff',
     class: 'point-hit-area',
     style: 'cursor:pointer;',
   }));
+
+  // White border for extra contrast
+  g.appendChild(svgEl('rect', {
+    x: x + 1, y: y + 1, width: w - 2, height: h - 2,
+    fill: 'none', stroke: '#fff', 'stroke-width': 2, rx: 3, opacity: 0.7,
+    'pointer-events': 'none',
+  }));
+
+  // Rotated "BEAR OFF" label
+  const mid = y + h / 2;
+  const lbl = svgEl('text', {
+    x: cx, y: mid,
+    'text-anchor': 'middle', 'dominant-baseline': 'central',
+    fill: '#fff', 'font-size': 11, 'font-weight': 'bold',
+    'font-family': 'Georgia, serif', 'letter-spacing': 1,
+    transform: `rotate(-90, ${cx}, ${mid})`,
+    'pointer-events': 'none',
+  });
+  lbl.textContent = 'BEAR OFF';
+  g.appendChild(lbl);
 }
 
 function _makePointHitArea(idx) {
@@ -434,6 +484,128 @@ function renderUI(state) {
 
   const isHumanTurn = state.mode === 'pvp' || player === state.humanPlayer;
   roll.disabled = state.phase !== 'rolling' || !isHumanTurn;
+}
+
+// ─── Borne-off counters ───────────────────────────────────────
+function renderBorneOffCounters(state) {
+  const panel = document.getElementById('borne-off-panel');
+  const svg   = document.getElementById('borne-off-svg');
+  if (!svg) return;
+
+  const total = state.borneOff.white + state.borneOff.black;
+  if (total === 0 && state.phase === 'rolling' && state.currentPlayer === 'white'
+      && state.dice.length === 0) {
+    // Hide at game start before any moves
+    // But show once any checker has been borne off OR we're mid-game
+  }
+  panel.classList.remove('hidden');
+
+  svg.innerHTML = '';
+  const W = 940, H = 88;
+  const CR = 14;       // mini checker radius
+  const SPACING = 32;  // center-to-center
+  const TOTAL = 15;
+
+  // Background
+  svg.appendChild(svgEl('rect', {
+    x: 0, y: 0, width: W, height: H,
+    fill: '#0d1b2a', rx: 8,
+  }));
+
+  // ── White section (left half) ──
+  const whiteCount = state.borneOff.white;
+
+  // Label
+  const wDot = svgEl('circle', { cx: 28, cy: H/2, r: 10, fill: C.CHECKER_WHITE, stroke: C.CHECKER_RING, 'stroke-width': 2 });
+  svg.appendChild(wDot);
+  const wLabel = svgEl('text', {
+    x: 44, y: H/2,
+    'dominant-baseline': 'central', fill: '#ddd',
+    'font-size': 13, 'font-family': 'Georgia, serif', 'font-weight': 'bold',
+  });
+  wLabel.textContent = 'White';
+  svg.appendChild(wLabel);
+
+  // 15 checker slots
+  const wStartX = 108;
+  for (let i = 0; i < TOTAL; i++) {
+    const cx = wStartX + i * SPACING;
+    const cy = H / 2;
+    const filled = i < whiteCount;
+
+    svg.appendChild(svgEl('circle', {
+      cx, cy, r: CR,
+      fill: filled ? C.CHECKER_WHITE : 'none',
+      stroke: filled ? C.CHECKER_RING : '#3a3a5a',
+      'stroke-width': filled ? 2 : 1.5,
+      opacity: filled ? 1 : 0.4,
+    }));
+    if (filled) {
+      svg.appendChild(svgEl('circle', { cx, cy, r: CR - 4, fill: 'none', stroke: '#c8b89a', 'stroke-width': 1, opacity: 0.7 }));
+    }
+  }
+
+  // Count badge
+  const wBadgeX = wStartX + TOTAL * SPACING + 12;
+  svg.appendChild(svgEl('rect', { x: wBadgeX - 18, y: H/2 - 14, width: 36, height: 28, rx: 6, fill: whiteCount > 0 ? '#C9A84C' : '#2a2a4a' }));
+  const wCount = svgEl('text', {
+    x: wBadgeX, y: H/2,
+    'text-anchor': 'middle', 'dominant-baseline': 'central',
+    fill: whiteCount > 0 ? '#1a1a1a' : '#555',
+    'font-size': 14, 'font-weight': 'bold', 'font-family': 'Georgia, serif',
+  });
+  wCount.textContent = `${whiteCount}/15`;
+  svg.appendChild(wCount);
+
+  // ── Divider ──
+  svg.appendChild(svgEl('line', {
+    x1: W/2, y1: 10, x2: W/2, y2: H - 10,
+    stroke: '#2a2a4a', 'stroke-width': 2,
+  }));
+
+  // ── Black section (right half) ──
+  const blackCount = state.borneOff.black;
+  const bStartX = W/2 + 16;
+
+  for (let i = 0; i < TOTAL; i++) {
+    const cx = bStartX + i * SPACING;
+    const cy = H / 2;
+    const filled = i < blackCount;
+
+    svg.appendChild(svgEl('circle', {
+      cx, cy, r: CR,
+      fill: filled ? C.CHECKER_BLACK : 'none',
+      stroke: filled ? C.CHECKER_RING : '#3a3a5a',
+      'stroke-width': filled ? 2 : 1.5,
+      opacity: filled ? 1 : 0.4,
+    }));
+    if (filled) {
+      svg.appendChild(svgEl('circle', { cx, cy, r: CR - 4, fill: 'none', stroke: '#444', 'stroke-width': 1, opacity: 0.7 }));
+    }
+  }
+
+  // Count badge
+  const bBadgeX = bStartX + TOTAL * SPACING + 12;
+  svg.appendChild(svgEl('rect', { x: bBadgeX - 18, y: H/2 - 14, width: 36, height: 28, rx: 6, fill: blackCount > 0 ? '#C9A84C' : '#2a2a4a' }));
+  const bCount = svgEl('text', {
+    x: bBadgeX, y: H/2,
+    'text-anchor': 'middle', 'dominant-baseline': 'central',
+    fill: blackCount > 0 ? '#1a1a1a' : '#555',
+    'font-size': 14, 'font-weight': 'bold', 'font-family': 'Georgia, serif',
+  });
+  bCount.textContent = `${blackCount}/15`;
+  svg.appendChild(bCount);
+
+  // Black label (right side)
+  const bLabelX = bBadgeX + 30;
+  svg.appendChild(svgEl('circle', { cx: bLabelX + 10, cy: H/2, r: 10, fill: C.CHECKER_BLACK, stroke: C.CHECKER_RING, 'stroke-width': 2 }));
+  const bLabel = svgEl('text', {
+    x: bLabelX + 26, y: H/2,
+    'dominant-baseline': 'central', fill: '#ddd',
+    'font-size': 13, 'font-family': 'Georgia, serif', 'font-weight': 'bold',
+  });
+  bLabel.textContent = 'Black';
+  svg.appendChild(bLabel);
 }
 
 // ─── Winner overlay ───────────────────────────────────────────

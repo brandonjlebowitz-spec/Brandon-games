@@ -16,6 +16,15 @@
       <button id="btn-pvp">Play vs Friend</button>
       <button id="btn-pvc">Play vs Computer</button>
     </div>
+    <!-- Difficulty step (hidden until PvC chosen) -->
+    <div id="difficulty-box" style="display:none">
+      <h2>Computer Difficulty</h2>
+      <p>How tough do you want the opponent?</p>
+      <button id="btn-easy">Easy</button>
+      <button id="btn-medium">Medium</button>
+      <button id="btn-hard">Hard</button>
+      <button id="btn-back-mode" class="back-btn">← Back</button>
+    </div>
   </div>
 
   <!-- Winner Overlay -->
@@ -50,6 +59,13 @@
         <!-- Rendered by renderer.js -->
       </svg>
       <button id="btn-roll">Roll Dice</button>
+    </div>
+
+    <!-- Borne-Off Counter -->
+    <div id="borne-off-panel" class="hidden">
+      <svg id="borne-off-svg" viewBox="0 0 940 88" xmlns="http://www.w3.org/2000/svg">
+        <!-- Rendered by renderer.js -->
+      </svg>
     </div>
   </div>
 

@@ -1,6 +1,6 @@
 // ─── Game State ──────────────────────────────────────────────
 
-function createInitialState(mode, humanPlayer) {
+function createInitialState(mode, humanPlayer, difficulty) {
   const pts = C.STARTING_POSITION.map(p => ({ color: p.color, count: p.count }));
   return {
     points:        pts,
@@ -14,6 +14,8 @@ function createInitialState(mode, humanPlayer) {
     wins:          { white: 0, black: 0 },
     mode:          mode || 'pvp',        // 'pvp' | 'pvc'
     humanPlayer:   humanPlayer || 'white',
+    difficulty:    difficulty || 'medium', // 'easy' | 'medium' | 'hard'
+    lastMove:      null,        // { from, to } — last move made (for highlight)
     statusMessage: '',
   };
 }
@@ -28,8 +30,9 @@ function resetGame(state) {
   state.dice          = [];
   state.selectedPoint = null;
   state.validMoves    = [];
+  state.lastMove      = null;
   state.statusMessage = '';
-  // wins and mode/humanPlayer are preserved
+  // wins, mode, humanPlayer, difficulty are preserved
 }
 
 function cloneState(state) {

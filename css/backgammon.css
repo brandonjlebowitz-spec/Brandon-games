@@ -140,6 +140,55 @@ button:active { transform: scale(0.97); }
 
 #btn-change-mode:hover { background: rgba(255,255,255,0.05); }
 
+/* ─── Difficulty Buttons ────────────────────────────────────── */
+#difficulty-box {
+  background: #16213e;
+  border: 2px solid var(--checker-ring);
+  border-radius: 16px;
+  padding: 48px 56px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 320px;
+}
+
+#difficulty-box h2 {
+  font-size: 1.8rem;
+  color: var(--checker-ring);
+  letter-spacing: 1px;
+}
+
+#difficulty-box p { color: #aaa; font-size: 1rem; }
+
+#btn-easy    { background: #2e7d32; color: #fff; font-size: 1.1rem; }
+#btn-medium  { background: #e65100; color: #fff; font-size: 1.1rem; }
+#btn-hard    { background: #b71c1c; color: #fff; font-size: 1.1rem; }
+#btn-easy:hover   { background: #388e3c; }
+#btn-medium:hover { background: #ef6c00; }
+#btn-hard:hover   { background: #c62828; }
+
+.back-btn {
+  background: transparent;
+  border: 1px solid #666;
+  color: #aaa;
+  font-size: 0.9rem;
+  padding: 8px 18px;
+}
+.back-btn:hover { background: rgba(255,255,255,0.05); }
+
+/* ─── Borne-Off Panel ───────────────────────────────────────── */
+#borne-off-panel {
+  width: 100%;
+  max-width: 940px;
+  background: var(--header-bg);
+  border: 1px solid #2a2a4a;
+  border-radius: 10px;
+  padding: 4px 0;
+}
+
+#borne-off-svg { width: 100%; height: auto; display: block; }
+
 .hidden { display: none !important; }
 
 /* ─── Game Container ────────────────────────────────────────── */

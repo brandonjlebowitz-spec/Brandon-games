@@ -6,32 +6,45 @@ function onUpdate() {
   renderAll(state);
 }
 
-function startGame(mode) {
-  const humanPlayer = 'white'; // human always plays white in PvC
-  state = createInitialState(mode, humanPlayer);
+function startGame(mode, difficulty) {
+  const humanPlayer = 'white';
+  state = createInitialState(mode, humanPlayer, difficulty || 'medium');
 
   document.getElementById('mode-select-overlay').style.display = 'none';
   document.getElementById('winner-overlay').classList.add('hidden');
   document.getElementById('btn-new-game').classList.remove('hidden');
 
-  if (mode === 'pvp') {
-    state.statusMessage = "White's turn — roll the dice!";
-  } else {
-    state.statusMessage = "Your turn (White) — roll the dice!";
-  }
+  state.statusMessage = mode === 'pvp'
+    ? "White's turn — roll the dice!"
+    : "Your turn (White) — roll the dice!";
 
   renderAll(state);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Draw static board first
   initBoard();
 
-  // Mode selection
-  document.getElementById('btn-pvp').addEventListener('click', () => startGame('pvp'));
-  document.getElementById('btn-pvc').addEventListener('click', () => startGame('pvc'));
+  // ── Mode selection ──────────────────────────────────────────
+  const modeBox       = document.getElementById('mode-select-box');
+  const diffBox       = document.getElementById('difficulty-box');
 
-  // New Game button — same mode
+  document.getElementById('btn-pvp').addEventListener('click', () => startGame('pvp'));
+
+  document.getElementById('btn-pvc').addEventListener('click', () => {
+    modeBox.style.display = 'none';
+    diffBox.style.display = 'flex';
+  });
+
+  document.getElementById('btn-back-mode').addEventListener('click', () => {
+    diffBox.style.display = 'none';
+    modeBox.style.display = 'flex';
+  });
+
+  document.getElementById('btn-easy').addEventListener('click',   () => startGame('pvc', 'easy'));
+  document.getElementById('btn-medium').addEventListener('click', () => startGame('pvc', 'medium'));
+  document.getElementById('btn-hard').addEventListener('click',   () => startGame('pvc', 'hard'));
+
+  // ── New Game (same mode + difficulty) ───────────────────────
   document.getElementById('btn-new-game').addEventListener('click', () => {
     if (!state) return;
     resetGame(state);
@@ -42,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAll(state);
   });
 
-  // Winner overlay buttons
+  // ── Winner overlay ──────────────────────────────────────────
   document.getElementById('btn-play-again').addEventListener('click', () => {
     if (!state) return;
     resetGame(state);
@@ -55,12 +68,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-change-mode').addEventListener('click', () => {
     document.getElementById('winner-overlay').classList.add('hidden');
-    document.getElementById('mode-select-overlay').style.display = 'flex';
+    const overlay = document.getElementById('mode-select-overlay');
+    overlay.style.display = 'flex';
+    modeBox.style.display = 'flex';
+    diffBox.style.display = 'none';
   });
 
-  // Wire up input after board is ready
-  // Input setup is deferred until a game starts via startGame()
-  // We set up the listeners once but they check state internally
   _setupDeferredInput();
 });
 
@@ -78,6 +91,7 @@ function _setupDeferredInput() {
     const raw = target.getAttribute('data-point');
 
     if (raw === 'bearoff') {
+      state.lastMove = null; // clear computer highlight on human move
       handleDestClick(state, 'bearoff', onUpdate);
       return;
     }
@@ -97,10 +111,11 @@ function _setupDeferredInput() {
     if (!state || state.phase !== 'rolling') return;
     if (state.mode === 'pvc' && state.currentPlayer !== state.humanPlayer) return;
 
+    state.lastMove = null; // clear last-move highlight on new roll
     state.dice  = rollDice();
     state.phase = 'moving';
 
-    const player = state.currentPlayer;
+    const player    = state.currentPlayer;
     const isDoubles = state.dice.length === 4;
     state.statusMessage = (isDoubles ? 'Doubles! ' : '') + 'Rolled ' + [...new Set(state.dice)].join(', ');
 
