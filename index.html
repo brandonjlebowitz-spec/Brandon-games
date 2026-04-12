@@ -27,9 +27,13 @@
     </div>
   </div>
 
+  <!-- Victory Canvas (particle animations, sits above everything) -->
+  <canvas id="victory-canvas"></canvas>
+
   <!-- Winner Overlay -->
   <div id="winner-overlay" class="hidden">
     <div id="winner-box">
+      <div id="win-type-badge" class="hidden"></div>
       <div id="winner-text"></div>
       <div id="score-display"></div>
       <button id="btn-play-again">Play Again</button>
@@ -76,5 +80,6 @@
   <script src="js/renderer.js"></script>
   <script src="js/input.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/victory.js"></script>
 </body>
 </html>

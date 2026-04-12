@@ -31,6 +31,16 @@ body {
   padding: 16px;
 }
 
+/* ─── Victory Canvas ────────────────────────────────────────── */
+#victory-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 999;
+  display: none;
+}
+
 /* ─── Overlays ──────────────────────────────────────────────── */
 #mode-select-overlay,
 #winner-overlay {
@@ -139,6 +149,47 @@ button:active { transform: scale(0.97); }
 }
 
 #btn-change-mode:hover { background: rgba(255,255,255,0.05); }
+
+/* ─── Win type badge ─────────────────────────────────────────── */
+.win-badge {
+  font-size: 1.35rem;
+  font-weight: bold;
+  letter-spacing: 3px;
+  padding: 8px 24px;
+  border-radius: 24px;
+  text-transform: uppercase;
+  animation: badge-pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.win-badge.gammon {
+  background: linear-gradient(135deg, #FF6D00, #FFD700);
+  color: #1a1a1a;
+  box-shadow: 0 0 24px rgba(255, 180, 0, 0.7);
+}
+
+.win-badge.backgammon {
+  background: linear-gradient(135deg, #b71c1c, #FF6D00, #FFD700);
+  color: #fff;
+  box-shadow: 0 0 32px rgba(255, 80, 0, 0.85);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+/* Winner box variants */
+.winner-box-gammon {
+  border-color: #FFD700 !important;
+  box-shadow: 0 0 40px rgba(255,180,0,0.4);
+}
+
+.winner-box-backgammon {
+  border-color: #FF6D00 !important;
+  box-shadow: 0 0 60px rgba(255,80,0,0.5);
+}
+
+@keyframes badge-pop {
+  0%   { transform: scale(0.3); opacity: 0; }
+  70%  { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
 
 /* ─── Difficulty Buttons ────────────────────────────────────── */
 #difficulty-box {

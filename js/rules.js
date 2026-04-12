@@ -246,7 +246,126 @@ function postMoveCheck(state) {
   return 'continue';
 }
 
-// ─── Must-use-larger-die enforcement ────────────────────────
+// ─── Win type detection ──────────────────────────────────────
+// Call after isWinner() returns true. winner = state.currentPlayer.
+function getWinType(state, winner) {
+  const loser = winner === 'white' ? 'black' : 'white';
+  if (state.borneOff[loser] > 0) return 'win';          // loser borne off at least one
+  // Loser has zero borne off → gammon or backgammon
+  const winnerHome   = homeIndices(winner);
+  const loserStuck   = winnerHome.some(i => state.points[i].color === loser && state.points[i].count > 0);
+  const loserOnBar   = state.bar[loser] > 0;
+  return (loserStuck || loserOnBar) ? 'backgammon' : 'gammon';
+}
+
+// ─── Pip count ───────────────────────────────────────────────
+function getPipCount(state, player) {
+  let pips = state.bar[player] * 25;
+  for (let i = 0; i < 24; i++) {
+    if (state.points[i].color === player && state.points[i].count > 0) {
+      const dist = player === 'white' ? i + 1 : 24 - i;
+      pips += dist * state.points[i].count;
+    }
+  }
+  return pips;
+}
+
+// ─── Count direct shots on a target point ───────────────────
+function countDirectShots(state, targetIdx, shooter) {
+  let count = 0;
+  const dir = shooter === 'white' ? -1 : 1; // shooter moves in this direction
+  for (let d = 1; d <= 6; d++) {
+    const from = targetIdx - dir * d;
+    if (from >= 0 && from < 24 && state.points[from].color === shooter && state.points[from].count > 0) count++;
+  }
+  if (state.bar[shooter] > 0) {
+    const barDie = shooter === 'white' ? 24 - targetIdx : targetIdx + 1;
+    if (barDie >= 1 && barDie <= 6) count++;
+  }
+  return count;
+}
+
+// ─── Longest consecutive prime for player ───────────────────
+function getLongestPrime(state, player) {
+  let max = 0, cur = 0;
+  for (let i = 0; i < 24; i++) {
+    if (state.points[i].color === player && state.points[i].count >= 2) { cur++; max = Math.max(max, cur); }
+    else cur = 0;
+  }
+  return max;
+}
+
+// ─── Full position evaluation (used by Hard AI) ───────────────
+function evaluatePosition(state, player) {
+  const opp = player === 'white' ? 'black' : 'white';
+  let score = 0;
+
+  // 1. Pip count lead
+  const myPips  = getPipCount(state, player);
+  const oppPips = getPipCount(state, opp);
+  score += (oppPips - myPips) * 2.5;
+
+  // 2. Blot danger
+  for (let i = 0; i < 24; i++) {
+    if (state.points[i].color === player && state.points[i].count === 1) {
+      score -= countDirectShots(state, i, opp) * 3;
+    }
+  }
+  score -= state.bar[player] * 15;
+
+  // 3. Prime strength (quadratic reward)
+  const prime = getLongestPrime(state, player);
+  score += prime * prime * 4;
+
+  // 4. Home board efficiency (prefer lower-distance points when bearing off)
+  const home = homeIndices(player);
+  for (const i of home) {
+    if (state.points[i].color === player && state.points[i].count > 0) {
+      const dist = player === 'white' ? i + 1 : 24 - i;
+      score += (7 - dist) * state.points[i].count * 0.5;
+    }
+  }
+
+  // 5. Borne off
+  score += state.borneOff[player] * 10;
+
+  // 6. Gammon / backgammon danger avoidance
+  const myBO  = state.borneOff[player];
+  const oppBO = state.borneOff[opp];
+  if (oppBO > 0 && myBO === 0) {
+    // Gammon danger — urgently penalise stragglers
+    for (let i = 0; i < 24; i++) {
+      if (state.points[i].color === player && state.points[i].count > 0) {
+        const dist = player === 'white' ? i + 1 : 24 - i;
+        if (dist > 6) score -= dist * 4 * oppBO;
+      }
+    }
+    score -= state.bar[player] * 30 * oppBO;
+
+    // Backgammon danger: checker still in opponent's home
+    const oppHomeIdx = homeIndices(opp);
+    for (const i of oppHomeIdx) {
+      if (state.points[i].color === player && state.points[i].count > 0) {
+        score -= 25 * oppBO;
+      }
+    }
+  }
+
+  // 7. Opponent shots on their blots (small bonus for us)
+  for (let i = 0; i < 24; i++) {
+    if (state.points[i].color === opp && state.points[i].count === 1) {
+      score += countDirectShots(state, i, player) * 1.5;
+    }
+  }
+
+  // 8. Anchor in opponent's home (good defensive resource)
+  const oppHome = homeIndices(opp);
+  if (oppHome.some(i => state.points[i].color === player && state.points[i].count >= 2)) {
+    score += 18;
+  }
+
+  return score;
+}
 // If only one die can produce a legal move, return that die value (or null if both/neither)
 function forcedSingleDie(state) {
   const player = state.currentPlayer;

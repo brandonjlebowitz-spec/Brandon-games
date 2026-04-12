@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── New Game (same mode + difficulty) ───────────────────────
   document.getElementById('btn-new-game').addEventListener('click', () => {
     if (!state) return;
+    if (typeof stopVictoryAnimation === 'function') stopVictoryAnimation();
     resetGame(state);
     document.getElementById('winner-overlay').classList.add('hidden');
     state.statusMessage = state.mode === 'pvp'
@@ -58,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── Winner overlay ──────────────────────────────────────────
   document.getElementById('btn-play-again').addEventListener('click', () => {
     if (!state) return;
+    if (typeof stopVictoryAnimation === 'function') stopVictoryAnimation();
     resetGame(state);
     document.getElementById('winner-overlay').classList.add('hidden');
     state.statusMessage = state.mode === 'pvp'

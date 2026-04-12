@@ -611,18 +611,38 @@ function renderBorneOffCounters(state) {
 // ─── Winner overlay ───────────────────────────────────────────
 function showWinnerOverlay(state) {
   const overlay = document.getElementById('winner-overlay');
+  const box     = document.getElementById('winner-box');
+  const badge   = document.getElementById('win-type-badge');
   const txt     = document.getElementById('winner-text');
   const score   = document.getElementById('score-display');
 
-  const winner = state.currentPlayer;
-  let winnerName = winner === 'white' ? 'White' : 'Black';
+  const winner   = state.currentPlayer;
+  const winType  = getWinType(state, winner); // 'win' | 'gammon' | 'backgammon'
+
+  // Winner name
+  let winnerName;
   if (state.mode === 'pvc') {
     winnerName = winner === state.humanPlayer ? 'You Win!' : 'Computer Wins';
   } else {
-    winnerName += ' Wins!';
+    winnerName = (winner === 'white' ? 'White' : 'Black') + ' Wins!';
+  }
+
+  // Win-type badge
+  box.className = 'winner-box-' + winType;
+  if (winType === 'win') {
+    badge.classList.add('hidden');
+  } else {
+    badge.className = 'win-badge ' + winType;
+    badge.textContent = winType === 'backgammon' ? '🏆 BACKGAMMON!' : '⭐ GAMMON!';
+    badge.classList.remove('hidden');
   }
 
   txt.textContent   = winnerName;
-  score.textContent = `Score — White: ${state.wins.white}  Black: ${state.wins.black}`;
+  score.textContent = `Score — White: ${state.wins.white}  ·  Black: ${state.wins.black}`;
   overlay.classList.remove('hidden');
+
+  // Trigger particle animation
+  if (typeof startVictoryAnimation === 'function') {
+    startVictoryAnimation(winType);
+  }
 }
