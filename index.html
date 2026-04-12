@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backgammon</title>
+  <link rel="stylesheet" href="css/backgammon.css">
+</head>
+<body>
+
+  <!-- Mode Selection Overlay -->
+  <div id="mode-select-overlay">
+    <div id="mode-select-box">
+      <h1>Backgammon</h1>
+      <p>Choose how you want to play</p>
+      <button id="btn-pvp">Play vs Friend</button>
+      <button id="btn-pvc">Play vs Computer</button>
+    </div>
+  </div>
+
+  <!-- Winner Overlay -->
+  <div id="winner-overlay" class="hidden">
+    <div id="winner-box">
+      <div id="winner-text"></div>
+      <div id="score-display"></div>
+      <button id="btn-play-again">Play Again</button>
+      <button id="btn-change-mode">Change Mode</button>
+    </div>
+  </div>
+
+  <!-- Main Game Container -->
+  <div id="game-container">
+    <div id="header">
+      <div id="player-indicator">
+        <span id="player-color-dot"></span>
+        <span id="player-label">White's Turn</span>
+      </div>
+      <div id="status-message">Select a mode to begin</div>
+      <button id="btn-new-game" class="hidden">New Game</button>
+    </div>
+
+    <!-- SVG Board -->
+    <svg id="board" viewBox="0 0 940 620" xmlns="http://www.w3.org/2000/svg">
+      <!-- Rendered by renderer.js -->
+    </svg>
+
+    <!-- Dice & Roll Area -->
+    <div id="dice-area">
+      <svg id="dice-svg" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+        <!-- Rendered by renderer.js -->
+      </svg>
+      <button id="btn-roll">Roll Dice</button>
+    </div>
+  </div>
+
+  <script src="js/constants.js"></script>
+  <script src="js/gameState.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
