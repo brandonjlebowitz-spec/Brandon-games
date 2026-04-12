@@ -90,11 +90,48 @@ function initBoard() {
   svg.appendChild(_makeBearOffTray('white'));
   svg.appendChild(_makeBearOffTray('black'));
 
+  // ── Directional arrows ─────────────────────────────────────
+  // White travels: TOP ←←← then BOTTOM →→→ (home = bottom-right)
+  // Black travels: BOTTOM ←←← then TOP →→→ (home = top-right)
+  // Indicators sit in the clear middle zone between the two rows of triangles.
+  _drawDirectionIndicators(svg);
+
   // Create groups for dynamic content (order matters: highlights under checkers)
   svg.appendChild(Object.assign(document.createElementNS(SVG_NS, 'g'), { id: 'g-highlights' }));
   svg.appendChild(Object.assign(document.createElementNS(SVG_NS, 'g'), { id: 'g-checkers' }));
   svg.appendChild(Object.assign(document.createElementNS(SVG_NS, 'g'), { id: 'g-bar-checkers' }));
   svg.appendChild(Object.assign(document.createElementNS(SVG_NS, 'g'), { id: 'g-ui-overlay' }));
+}
+
+function _drawDirectionIndicators(svg) {
+  // Middle zone: top triangles tip at y≈270, bottom triangles tip at y≈350
+  // We use y=284 (top half indicator) and y=336 (bottom half indicator)
+  const { BOARD_X, BOARD_Y, BOARD_H, BAR_X, BAR_W, BOARD_W } = C;
+  const midY    = BOARD_Y + BOARD_H / 2;
+  const topRow  = midY - 26;
+  const botRow  = midY + 26;
+  const leftCX  = BOARD_X + (BAR_X - BOARD_X) / 2;      // ≈230, left-half center
+  const rightCX = BAR_X + BAR_W + (BOARD_X + BOARD_W - BAR_X - BAR_W) / 2; // ≈710, right-half center
+
+  // Helper: draw one indicator row
+  function ind(x, y, color, arrow, label) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    // Checker dot
+    g.appendChild(svgEl('circle', { cx: x - 52, cy: y, r: 7, fill: color, stroke: C.CHECKER_RING, 'stroke-width': 1.5, opacity: 0.75 }));
+    // Arrow + label text
+    const t = svgEl('text', { x: x - 40, y, 'dominant-baseline': 'central', fill: color, 'font-size': 12, 'font-family': 'Georgia,serif', opacity: 0.75 });
+    t.textContent = arrow + ' ' + label;
+    g.appendChild(t);
+    svg.appendChild(g);
+  }
+
+  // Left half: both players moving LEFT through here
+  ind(leftCX + 30, topRow, C.CHECKER_WHITE, '←', 'White');
+  ind(leftCX + 30, botRow, C.CHECKER_BLACK, '←', 'Black');
+
+  // Right half: both players moving RIGHT toward home/bear-off
+  ind(rightCX + 30, topRow, C.CHECKER_BLACK, '→', 'Black home');
+  ind(rightCX + 30, botRow, C.CHECKER_WHITE, '→', 'White home');
 }
 
 function _makeBearOffTray(player) {
@@ -486,126 +523,56 @@ function renderUI(state) {
   roll.disabled = state.phase !== 'rolling' || !isHumanTurn;
 }
 
-// ─── Borne-off counters ───────────────────────────────────────
+// ─── Borne-off counters (fixed layout — label|count LEFT of slots for white, RIGHT for black)
 function renderBorneOffCounters(state) {
   const panel = document.getElementById('borne-off-panel');
   const svg   = document.getElementById('borne-off-svg');
   if (!svg) return;
-
-  const total = state.borneOff.white + state.borneOff.black;
-  if (total === 0 && state.phase === 'rolling' && state.currentPlayer === 'white'
-      && state.dice.length === 0) {
-    // Hide at game start before any moves
-    // But show once any checker has been borne off OR we're mid-game
-  }
   panel.classList.remove('hidden');
 
   svg.innerHTML = '';
-  const W = 940, H = 88;
-  const CR = 14;       // mini checker radius
-  const SPACING = 32;  // center-to-center
-  const TOTAL = 15;
+  const W = 940, H = 78;
+  const CR = 10, SPACING = 20, TOTAL = 15;
+  const CY = H / 2;
 
-  // Background
-  svg.appendChild(svgEl('rect', {
-    x: 0, y: 0, width: W, height: H,
-    fill: '#0d1b2a', rx: 8,
-  }));
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#0d1b2a', rx: 8 }));
 
-  // ── White section (left half) ──
-  const whiteCount = state.borneOff.white;
+  // ── White (left half: 0–470) ──────────────────────────────
+  const wc = state.borneOff.white;
+  // Player dot + label + count — all LEFT of the checker track
+  svg.appendChild(svgEl('circle', { cx: 16, cy: CY, r: 10, fill: C.CHECKER_WHITE, stroke: C.CHECKER_RING, 'stroke-width': 2 }));
+  const wlbl = svgEl('text', { x: 32, y: CY, 'dominant-baseline': 'central', fill: '#ddd', 'font-size': 13, 'font-family': 'Georgia,serif', 'font-weight': 'bold' });
+  wlbl.textContent = 'White';
+  svg.appendChild(wlbl);
+  const wcnt = svgEl('text', { x: 88, y: CY, 'dominant-baseline': 'central', 'text-anchor': 'middle', fill: wc > 0 ? '#C9A84C' : '#555', 'font-size': 14, 'font-weight': 'bold', 'font-family': 'Georgia,serif' });
+  wcnt.textContent = `${wc}/15`;
+  svg.appendChild(wcnt);
 
-  // Label
-  const wDot = svgEl('circle', { cx: 28, cy: H/2, r: 10, fill: C.CHECKER_WHITE, stroke: C.CHECKER_RING, 'stroke-width': 2 });
-  svg.appendChild(wDot);
-  const wLabel = svgEl('text', {
-    x: 44, y: H/2,
-    'dominant-baseline': 'central', fill: '#ddd',
-    'font-size': 13, 'font-family': 'Georgia, serif', 'font-weight': 'bold',
-  });
-  wLabel.textContent = 'White';
-  svg.appendChild(wLabel);
-
-  // 15 checker slots
-  const wStartX = 108;
+  // Checker track
   for (let i = 0; i < TOTAL; i++) {
-    const cx = wStartX + i * SPACING;
-    const cy = H / 2;
-    const filled = i < whiteCount;
-
-    svg.appendChild(svgEl('circle', {
-      cx, cy, r: CR,
-      fill: filled ? C.CHECKER_WHITE : 'none',
-      stroke: filled ? C.CHECKER_RING : '#3a3a5a',
-      'stroke-width': filled ? 2 : 1.5,
-      opacity: filled ? 1 : 0.4,
-    }));
-    if (filled) {
-      svg.appendChild(svgEl('circle', { cx, cy, r: CR - 4, fill: 'none', stroke: '#c8b89a', 'stroke-width': 1, opacity: 0.7 }));
-    }
+    const cx = 116 + i * SPACING, filled = i < wc;
+    svg.appendChild(svgEl('circle', { cx, cy: CY, r: CR, fill: filled ? C.CHECKER_WHITE : 'none', stroke: filled ? C.CHECKER_RING : '#3a3a5a', 'stroke-width': filled ? 2 : 1.5, opacity: filled ? 1 : 0.35 }));
+    if (filled) svg.appendChild(svgEl('circle', { cx, cy: CY, r: CR - 4, fill: 'none', stroke: '#c8b89a', 'stroke-width': 1, opacity: 0.6 }));
   }
 
-  // Count badge
-  const wBadgeX = wStartX + TOTAL * SPACING + 12;
-  svg.appendChild(svgEl('rect', { x: wBadgeX - 18, y: H/2 - 14, width: 36, height: 28, rx: 6, fill: whiteCount > 0 ? '#C9A84C' : '#2a2a4a' }));
-  const wCount = svgEl('text', {
-    x: wBadgeX, y: H/2,
-    'text-anchor': 'middle', 'dominant-baseline': 'central',
-    fill: whiteCount > 0 ? '#1a1a1a' : '#555',
-    'font-size': 14, 'font-weight': 'bold', 'font-family': 'Georgia, serif',
-  });
-  wCount.textContent = `${whiteCount}/15`;
-  svg.appendChild(wCount);
+  // Divider
+  svg.appendChild(svgEl('line', { x1: W/2, y1: 8, x2: W/2, y2: H - 8, stroke: '#2a2a4a', 'stroke-width': 2 }));
 
-  // ── Divider ──
-  svg.appendChild(svgEl('line', {
-    x1: W/2, y1: 10, x2: W/2, y2: H - 10,
-    stroke: '#2a2a4a', 'stroke-width': 2,
-  }));
-
-  // ── Black section (right half) ──
-  const blackCount = state.borneOff.black;
-  const bStartX = W/2 + 16;
-
+  // ── Black (right half: 470–940) ────────────────────────────
+  const bc = state.borneOff.black;
+  // Checker track first, then label+count on RIGHT
   for (let i = 0; i < TOTAL; i++) {
-    const cx = bStartX + i * SPACING;
-    const cy = H / 2;
-    const filled = i < blackCount;
-
-    svg.appendChild(svgEl('circle', {
-      cx, cy, r: CR,
-      fill: filled ? C.CHECKER_BLACK : 'none',
-      stroke: filled ? C.CHECKER_RING : '#3a3a5a',
-      'stroke-width': filled ? 2 : 1.5,
-      opacity: filled ? 1 : 0.4,
-    }));
-    if (filled) {
-      svg.appendChild(svgEl('circle', { cx, cy, r: CR - 4, fill: 'none', stroke: '#444', 'stroke-width': 1, opacity: 0.7 }));
-    }
+    const cx = 480 + i * SPACING, filled = i < bc;
+    svg.appendChild(svgEl('circle', { cx, cy: CY, r: CR, fill: filled ? C.CHECKER_BLACK : 'none', stroke: filled ? C.CHECKER_RING : '#3a3a5a', 'stroke-width': filled ? 2 : 1.5, opacity: filled ? 1 : 0.35 }));
+    if (filled) svg.appendChild(svgEl('circle', { cx, cy: CY, r: CR - 4, fill: 'none', stroke: '#444', 'stroke-width': 1, opacity: 0.6 }));
   }
-
-  // Count badge
-  const bBadgeX = bStartX + TOTAL * SPACING + 12;
-  svg.appendChild(svgEl('rect', { x: bBadgeX - 18, y: H/2 - 14, width: 36, height: 28, rx: 6, fill: blackCount > 0 ? '#C9A84C' : '#2a2a4a' }));
-  const bCount = svgEl('text', {
-    x: bBadgeX, y: H/2,
-    'text-anchor': 'middle', 'dominant-baseline': 'central',
-    fill: blackCount > 0 ? '#1a1a1a' : '#555',
-    'font-size': 14, 'font-weight': 'bold', 'font-family': 'Georgia, serif',
-  });
-  bCount.textContent = `${blackCount}/15`;
-  svg.appendChild(bCount);
-
-  // Black label (right side)
-  const bLabelX = bBadgeX + 30;
-  svg.appendChild(svgEl('circle', { cx: bLabelX + 10, cy: H/2, r: 10, fill: C.CHECKER_BLACK, stroke: C.CHECKER_RING, 'stroke-width': 2 }));
-  const bLabel = svgEl('text', {
-    x: bLabelX + 26, y: H/2,
-    'dominant-baseline': 'central', fill: '#ddd',
-    'font-size': 13, 'font-family': 'Georgia, serif', 'font-weight': 'bold',
-  });
-  bLabel.textContent = 'Black';
-  svg.appendChild(bLabel);
+  const bcnt = svgEl('text', { x: 790, y: CY, 'dominant-baseline': 'central', 'text-anchor': 'middle', fill: bc > 0 ? '#C9A84C' : '#555', 'font-size': 14, 'font-weight': 'bold', 'font-family': 'Georgia,serif' });
+  bcnt.textContent = `${bc}/15`;
+  svg.appendChild(bcnt);
+  const blbl = svgEl('text', { x: 832, y: CY, 'dominant-baseline': 'central', fill: '#ddd', 'font-size': 13, 'font-family': 'Georgia,serif', 'font-weight': 'bold' });
+  blbl.textContent = 'Black';
+  svg.appendChild(blbl);
+  svg.appendChild(svgEl('circle', { cx: 878, cy: CY, r: 10, fill: C.CHECKER_BLACK, stroke: C.CHECKER_RING, 'stroke-width': 2 }));
 }
 
 // ─── Winner overlay ───────────────────────────────────────────

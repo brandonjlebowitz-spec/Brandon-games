@@ -59,7 +59,28 @@ function handleDestClick(state, dest, onUpdate) {
   if (state.selectedPoint === null) return;
   if (!state.validMoves.includes(dest)) return;
 
+  // Detect blot hit before applying move
+  const wasBlot = dest !== 'bearoff'
+    && state.points[dest]
+    && state.points[dest].color !== null
+    && state.points[dest].color !== state.currentPlayer
+    && state.points[dest].count === 1;
+
+  const movingPlayer = state.currentPlayer;
   applyMove(state, state.selectedPoint, dest);
+
+  // Tutorial hints after move
+  if (wasBlot) {
+    updateTutorialHint(state, 'hitBlot');
+  } else {
+    updateTutorialHint(state, 'moved');
+  }
+
+  // Check if human checker was hit (bar count increased for human)
+  if (state.bar[state.humanPlayer] > 0) {
+    updateTutorialHint(state, 'youGotHit');
+  }
+
   const result = postMoveCheck(state);
   onUpdate();
 
@@ -87,10 +108,11 @@ function handleDestClick(state, dest, onUpdate) {
 
 // ─── Trigger computer turn if applicable ──────────────────────
 function maybeDoComputerTurn(state, onUpdate) {
-  if (state.mode !== 'pvc') return;
+  if (state.mode !== 'pvc' && state.mode !== 'tutorial') return;
   if (state.phase === 'gameover') return;
   if (state.currentPlayer === state.humanPlayer) return;
 
+  updateTutorialHint(state, 'computerTurn');
   state.statusMessage = 'Computer is thinking…';
   onUpdate();
   doComputerTurn(state, () => {
@@ -98,6 +120,7 @@ function maybeDoComputerTurn(state, onUpdate) {
     // After computer's turn, might need to prompt human
     if (state.phase === 'rolling' && state.currentPlayer === state.humanPlayer) {
       state.statusMessage = 'Your turn — roll the dice!';
+      updateTutorialHint(state, 'phase:rolling');
       onUpdate();
     }
     // Or computer might win

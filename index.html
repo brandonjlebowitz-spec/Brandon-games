@@ -15,6 +15,7 @@
       <p>Choose how you want to play</p>
       <button id="btn-pvp">Play vs Friend</button>
       <button id="btn-pvc">Play vs Computer</button>
+      <button id="btn-tutorial">📖 Learn to Play</button>
     </div>
     <!-- Difficulty step (hidden until PvC chosen) -->
     <div id="difficulty-box" style="display:none">
@@ -65,6 +66,11 @@
       <button id="btn-roll">Roll Dice</button>
     </div>
 
+    <!-- Tutorial Tip Panel -->
+    <div id="tutorial-panel" class="hidden">
+      <div id="tutorial-tip"></div>
+    </div>
+
     <!-- Borne-Off Counter -->
     <div id="borne-off-panel" class="hidden">
       <svg id="borne-off-svg" viewBox="0 0 940 88" xmlns="http://www.w3.org/2000/svg">
@@ -81,5 +87,6 @@
   <script src="js/input.js"></script>
   <script src="js/main.js"></script>
   <script src="js/victory.js"></script>
+  <script src="js/tutorial.js"></script>
 </body>
 </html>

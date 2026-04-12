@@ -12,11 +12,12 @@ function createInitialState(mode, humanPlayer, difficulty) {
     selectedPoint: null,        // 0-23, 'bar', or null
     validMoves:    [],          // destination indices or 'bearoff'
     wins:          { white: 0, black: 0 },
-    mode:          mode || 'pvp',        // 'pvp' | 'pvc'
+    mode:          mode || 'pvp',        // 'pvp' | 'pvc' | 'tutorial'
     humanPlayer:   humanPlayer || 'white',
     difficulty:    difficulty || 'medium', // 'easy' | 'medium' | 'hard'
     lastMove:      null,        // { from, to } — last move made (for highlight)
     statusMessage: '',
+    tutorialSeen:  new Set(),   // tracks which tips have been shown
   };
 }
 
@@ -32,6 +33,7 @@ function resetGame(state) {
   state.validMoves    = [];
   state.lastMove      = null;
   state.statusMessage = '';
+  state.tutorialSeen  = new Set();
   // wins, mode, humanPlayer, difficulty are preserved
 }
 

@@ -212,6 +212,16 @@ button:active { transform: scale(0.97); }
 
 #difficulty-box p { color: #aaa; font-size: 1rem; }
 
+#btn-tutorial {
+  background: #1565C0;
+  color: #fff;
+  font-size: 1.1rem;
+  border-top: 1px solid #2a2a4a;
+  padding-top: 14px;
+  margin-top: 4px;
+}
+#btn-tutorial:hover { background: #1976D2; }
+
 #btn-easy    { background: #2e7d32; color: #fff; font-size: 1.1rem; }
 #btn-medium  { background: #e65100; color: #fff; font-size: 1.1rem; }
 #btn-hard    { background: #b71c1c; color: #fff; font-size: 1.1rem; }
@@ -227,6 +237,26 @@ button:active { transform: scale(0.97); }
   padding: 8px 18px;
 }
 .back-btn:hover { background: rgba(255,255,255,0.05); }
+
+/* ─── Tutorial Tip Panel ────────────────────────────────────── */
+#tutorial-panel {
+  width: 100%;
+  max-width: 940px;
+  background: #0d2137;
+  border: 1px solid #1565C0;
+  border-radius: 10px;
+  padding: 12px 20px;
+}
+
+#tutorial-tip {
+  color: #90CAF9;
+  font-size: 0.97rem;
+  line-height: 1.55;
+  font-family: 'Georgia', serif;
+}
+
+#tutorial-tip strong { color: #FFD700; }
+#tutorial-tip em     { color: #80CBC4; font-style: normal; }
 
 /* ─── Borne-Off Panel ───────────────────────────────────────── */
 #borne-off-panel {

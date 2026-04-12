@@ -8,17 +8,30 @@ function onUpdate() {
 
 function startGame(mode, difficulty) {
   const humanPlayer = 'white';
-  state = createInitialState(mode, humanPlayer, difficulty || 'medium');
+  const diff = mode === 'tutorial' ? 'easy' : (difficulty || 'medium');
+  state = createInitialState(mode, humanPlayer, diff);
 
   document.getElementById('mode-select-overlay').style.display = 'none';
   document.getElementById('winner-overlay').classList.add('hidden');
   document.getElementById('btn-new-game').classList.remove('hidden');
+
+  // Show/hide tutorial panel
+  const tutPanel = document.getElementById('tutorial-panel');
+  if (mode === 'tutorial') {
+    tutPanel.classList.remove('hidden');
+  } else {
+    tutPanel.classList.add('hidden');
+  }
 
   state.statusMessage = mode === 'pvp'
     ? "White's turn — roll the dice!"
     : "Your turn (White) — roll the dice!";
 
   renderAll(state);
+
+  if (mode === 'tutorial') {
+    updateTutorialHint(state, 'start');
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -29,6 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const diffBox       = document.getElementById('difficulty-box');
 
   document.getElementById('btn-pvp').addEventListener('click', () => startGame('pvp'));
+
+  document.getElementById('btn-tutorial').addEventListener('click', () => startGame('tutorial'));
 
   document.getElementById('btn-pvc').addEventListener('click', () => {
     modeBox.style.display = 'none';
@@ -54,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ? "White's turn — roll the dice!"
       : "Your turn (White) — roll the dice!";
     renderAll(state);
+    updateTutorialHint(state, 'start');
   });
 
   // ── Winner overlay ──────────────────────────────────────────
@@ -66,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ? "White's turn — roll the dice!"
       : "Your turn (White) — roll the dice!";
     renderAll(state);
+    updateTutorialHint(state, 'start');
   });
 
   document.getElementById('btn-change-mode').addEventListener('click', () => {
@@ -85,7 +102,7 @@ function _setupDeferredInput() {
 
   boardSvg.addEventListener('click', (e) => {
     if (!state || state.phase !== 'moving') return;
-    if (state.mode === 'pvc' && state.currentPlayer !== state.humanPlayer) return;
+    if ((state.mode === 'pvc' || state.mode === 'tutorial') && state.currentPlayer !== state.humanPlayer) return;
 
     const target = e.target.closest('[data-point]');
     if (!target) return;
@@ -111,7 +128,7 @@ function _setupDeferredInput() {
 
   rollBtn.addEventListener('click', () => {
     if (!state || state.phase !== 'rolling') return;
-    if (state.mode === 'pvc' && state.currentPlayer !== state.humanPlayer) return;
+    if ((state.mode === 'pvc' || state.mode === 'tutorial') && state.currentPlayer !== state.humanPlayer) return;
 
     state.lastMove = null; // clear last-move highlight on new roll
     state.dice  = rollDice();
@@ -121,8 +138,11 @@ function _setupDeferredInput() {
     const isDoubles = state.dice.length === 4;
     state.statusMessage = (isDoubles ? 'Doubles! ' : '') + 'Rolled ' + [...new Set(state.dice)].join(', ');
 
+    updateTutorialHint(state, 'rolled');
+
     if (!hasAnyLegalMove(state)) {
       state.statusMessage = 'No legal moves — turn passed';
+      updateTutorialHint(state, 'noMoves');
       renderAll(state);
       setTimeout(() => {
         endTurn(state);
