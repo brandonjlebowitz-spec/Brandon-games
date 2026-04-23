@@ -1,0 +1,45 @@
+# Job Tracker Configuration
+# Edit this file to add your target companies and email recipients.
+#
+# Supported company types:
+#   greenhouse - uses Greenhouse public JSON API (just provide a slug)
+#   lever      - uses Lever public JSON API (just provide a slug)
+#   workday    - uses Workday CXS REST API (provide full url)
+#   generic    - HTML scraping with CSS selectors (provide url + selectors)
+
+companies:
+  - name: "Stripe"
+    type: greenhouse
+    slug: stripe              # boards-api.greenhouse.io/v1/boards/stripe/jobs
+
+  - name: "Vercel"
+    type: lever
+    slug: vercel              # api.lever.co/v0/postings/vercel
+
+  # Uncomment and fill in for Workday companies:
+  # - name: "Acme Corp"
+  #   type: workday
+  #   url: "https://acme.wd5.myworkdayjobs.com/en-US/AcmeCareers"
+
+  # Uncomment and configure for any site using custom HTML:
+  # - name: "Some Startup"
+  #   type: generic
+  #   url: "https://careers.somestartup.io/jobs"
+  #   selectors:
+  #     job_container: "div.job-listing"   # wraps each individual job post
+  #     title: "h3.job-title"             # job title element inside container
+  #     link: "a.apply-link"              # <a> tag whose href is the job URL
+  #     location: "span.location"         # optional — omit if not present
+
+email:
+  sender: "your.sender@gmail.com"     # must match GMAIL_SENDER secret
+  subject_prefix: "[Job Tracker]"
+  send_if_no_new_jobs: false          # set true to receive "nothing new" emails
+
+schedule:
+  frequency: "weekly"                 # "daily" or "weekly"
+  # daily  → GitHub Actions cron "0 8 * * *"  (8:00 AM UTC every day)
+  # weekly → GitHub Actions cron "0 8 * * 1"  (8:00 AM UTC every Monday)
+  #
+  # To use a custom cron instead of frequency, uncomment:
+  # cron: "0 8 * * 1"
